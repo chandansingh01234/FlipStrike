@@ -21,3 +21,4 @@ Log of where AI (Claude, via Claude Code) helped. Update after every step.
 |---|---|---|
 | Planning | Turned the task PDF into a build spec (`CLAUDE.md`) and a starter prompt (`PROMPT.md`) | Reviewed the spec |
 | Step 1 | Created the Unity project from the command line, wrote `.gitignore`, set up folders, imported TMP essentials, added DOTween, moved the scene to `_Project/Scenes/Main.unity` | — |
+| Step 2 | Wrote `LevelConfig`, `GameManager` (state machine, timer, scoring, events), `TargetMover`/`TargetController`/`HitDetector`/`ClickInput`, placeholder `HUDController` and `LevelCompleteView`, and the `Flip Strike` editor menu that creates level assets, bakes base sprites and rebuilds the scene. Tested both endings in Play mode | — |
