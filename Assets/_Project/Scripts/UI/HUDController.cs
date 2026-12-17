@@ -4,45 +4,49 @@ using UnityEngine;
 namespace FlipStrike
 {
     /// <summary>
-    /// Gameplay HUD: LEVEL x/5, flips, score, timer, plus the Ready-state prompt.
-    /// Step 2 placeholder: plain text. Restyled with slots, plates and animation in Step 4.
+    /// Gameplay HUD with exactly the required elements: LEVEL x / 5, flip slots, score, timer.
+    /// Only listens to GameManager events; each element animates itself.
     /// </summary>
     public class HUDController : MonoBehaviour
     {
         [SerializeField] private GameManager game;
-        [SerializeField] private TMP_Text levelText;
-        [SerializeField] private TMP_Text timerText;
-        [SerializeField] private TMP_Text scoreText;
-        [SerializeField] private TMP_Text flipsText;
+        [SerializeField] private TMP_Text levelValue;
+        [SerializeField] private FlipSlots flipSlots;
+        [SerializeField] private ScoreView score;
+        [SerializeField] private TimerView timer;
         [SerializeField] private GameObject readyPrompt;
-        [SerializeField] private Color timerNormal = Color.white;
-        [SerializeField] private Color timerWarning = new Color(1f, 0.176f, 0.333f); // #FF2D55
-        [SerializeField] private int warningSeconds = 10;
 
         private void OnEnable()
         {
             game.StateChanged += OnStateChanged;
-            game.LevelStarted += Refresh;
+            game.LevelStarted += ResetHud;
             game.Hit += OnHit;
-            game.TimerTick += OnTimerTick;
+            game.TimerTick += timer.Tick;
         }
 
         private void OnDisable()
         {
             game.StateChanged -= OnStateChanged;
-            game.LevelStarted -= Refresh;
+            game.LevelStarted -= ResetHud;
             game.Hit -= OnHit;
-            game.TimerTick -= OnTimerTick;
+            game.TimerTick -= timer.Tick;
         }
 
-        private void Start() => Refresh();
+        private void Start() => ResetHud();
 
-        private void Refresh()
+        private void Update()
         {
-            levelText.text = $"LEVEL {game.CurrentLevel.levelNumber} / {game.TotalLevels}";
-            scoreText.text = game.Score.ToString();
-            flipsText.text = $"FLIPS {game.Flips} / {game.CurrentLevel.flipsNeeded}";
-            OnTimerTick(game.DisplaySeconds);
+            if (game.State == GameState.Playing)
+                timer.SetFraction(game.TimeLeft / game.CurrentLevel.timeLimit);
+        }
+
+        private void ResetHud()
+        {
+            var level = game.CurrentLevel;
+            levelValue.text = $"{level.levelNumber}<size=62%><color=#FFFFFF99> / {game.TotalLevels}</color></size>";
+            flipSlots.Build(level.flipsNeeded);
+            score.SetInstant(0);
+            timer.ResetView(Mathf.CeilToInt(level.timeLimit));
         }
 
         private void OnStateChanged(GameState state)
@@ -50,16 +54,10 @@ namespace FlipStrike
             if (readyPrompt != null) readyPrompt.SetActive(state == GameState.Ready);
         }
 
-        private void OnHit(Vector2 _, int flips, int score)
+        private void OnHit(Vector2 _, int flips, int newScore)
         {
-            flipsText.text = $"FLIPS {flips} / {game.CurrentLevel.flipsNeeded}";
-            scoreText.text = score.ToString();
-        }
-
-        private void OnTimerTick(int seconds)
-        {
-            timerText.text = seconds.ToString();
-            timerText.color = seconds <= warningSeconds && game.State == GameState.Playing ? timerWarning : timerNormal;
+            flipSlots.Fill(flips);
+            score.RollTo(newScore);
         }
     }
 }

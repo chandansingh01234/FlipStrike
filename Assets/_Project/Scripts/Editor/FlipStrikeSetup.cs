@@ -11,7 +11,7 @@ namespace FlipStrike.EditorTools
     /// Editor helpers that create the level data, bake simple procedural sprites and (re)build the
     /// Main scene hierarchy. Menu: Flip Strike/...
     /// </summary>
-    public static class FlipStrikeSetup
+    public static partial class FlipStrikeSetup
     {
         private const string Root = "Assets/_Project";
         private const string LevelsDir = Root + "/Data/Levels";
@@ -223,22 +223,7 @@ namespace FlipStrike.EditorTools
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 0.5f;
 
-            var hudGo = NewRect("HUD", canvasGo.transform);
-            Stretch(hudGo);
-            var levelText = NewText("LevelText", hudGo, "LEVEL 1 / 5", 56, new Vector2(0, 1), new Vector2(40, -30), TextAlignmentOptions.TopLeft);
-            var timerText = NewText("TimerText", hudGo, "30", 96, new Vector2(0.5f, 1), new Vector2(0, -20), TextAlignmentOptions.Top);
-            var scoreText = NewText("ScoreText", hudGo, "0", 72, new Vector2(1, 1), new Vector2(-40, -30), TextAlignmentOptions.TopRight);
-            var flipsText = NewText("FlipsText", hudGo, "FLIPS 0 / 2", 64, new Vector2(0.5f, 0), new Vector2(0, 40), TextAlignmentOptions.Bottom);
-            var ready = NewText("ReadyPrompt", hudGo, "FLIP STRIKE\n<size=60%>PRESS SPACE TO START</size>", 110, new Vector2(0.5f, 0.5f), Vector2.zero, TextAlignmentOptions.Center);
-            ready.rectTransform.sizeDelta = new Vector2(1600, 400);
-
-            var hud = hudGo.gameObject.AddComponent<HUDController>();
-            Set(hud, "game", gm);
-            Set(hud, "levelText", levelText);
-            Set(hud, "timerText", timerText);
-            Set(hud, "scoreText", scoreText);
-            Set(hud, "flipsText", flipsText);
-            Set(hud, "readyPrompt", ready.gameObject);
+            BuildHud(canvasGo.transform, gm);
 
             var lcGo = NewRect("LevelComplete", canvasGo.transform);
             Stretch(lcGo);
@@ -246,7 +231,7 @@ namespace FlipStrike.EditorTools
             Stretch(panel);
             var img = panel.gameObject.AddComponent<Image>();
             img.color = new Color(0.043f, 0.063f, 0.125f, 0.85f);
-            var body = NewText("Body", panel, "", 48, new Vector2(0.5f, 0.5f), Vector2.zero, TextAlignmentOptions.Center);
+            var body = NewText("Body", panel, "", 52, new Vector2(0.5f, 0.5f), Vector2.zero, TextAlignmentOptions.Center);
             body.rectTransform.sizeDelta = new Vector2(1600, 1000);
             var lcView = lcGo.gameObject.AddComponent<LevelCompleteView>();
             Set(lcView, "game", gm);

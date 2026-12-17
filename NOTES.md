@@ -12,7 +12,8 @@ _To be written once the screens are built._
 _Palette, fonts and animation language — to be written._
 
 ## Fonts
-_(Google Fonts, list here once added.)_
+- **Bebas Neue** (Google Fonts, SIL OFL) - big numbers, titles, logo
+- **Barlow Condensed** Bold / SemiBold (Google Fonts, SIL OFL) - labels
 
 ## AI usage
 Log of where AI (Claude, via Claude Code) helped. Update after every step.
@@ -23,3 +24,4 @@ Log of where AI (Claude, via Claude Code) helped. Update after every step.
 | Step 1 | Created the Unity project from the command line, wrote `.gitignore`, set up folders, imported TMP essentials, added DOTween, moved the scene to `_Project/Scenes/Main.unity` | — |
 | Step 2 | Wrote `LevelConfig`, `GameManager` (state machine, timer, scoring, events), `TargetMover`/`TargetController`/`HitDetector`/`ClickInput`, placeholder `HUDController` and `LevelCompleteView`, and the `Flip Strike` editor menu that creates level assets, bakes base sprites and rebuilds the scene. Tested both endings in Play mode | — |
 | Step 3 | Wrote the water shader (`Shaders/Water.shader`, hand-written URP HLSL: layered noise waves, moving caustics, pool tiles, vignette, world-space ripple rings), `WaterRipples` (ambient ripples + target wake), `TargetPulse` (DOTween "aim here" rings), baked Circle/Ring/SoftCircle sprites and the layered bullseye (shadow, rings, shine) | — |
+| Step 4 | Wrote the HUD views (`TimerView`, `FlipSlots`/`FlipSlot`, `ScoreView`, `UIAnim`, new `HUDController`), baked Plate/RingThick/Bottle sprites, created TMP font assets + shadow materials, the FlipSlot prefab and the HUD layout in the scene builder; parked the target under the logo in the Ready state | Chose fonts (approved download) |

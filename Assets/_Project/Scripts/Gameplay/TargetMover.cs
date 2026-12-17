@@ -10,7 +10,7 @@ namespace FlipStrike
     public class TargetMover : MonoBehaviour
     {
         [Tooltip("Area the whole target disc must stay inside (world units; 1 unit = 100 px).")]
-        [SerializeField] private Rect playArea = new Rect(-7.4f, -3.4f, 14.8f, 7.0f);
+        [SerializeField] private Rect playArea = new Rect(-7.4f, -3.4f, 14.8f, 6.8f);
         [SerializeField] private Transform visual;
 
         [Header("Wander")]
@@ -47,6 +47,22 @@ namespace FlipStrike
             PickGoal();
         }
 
+        /// <summary>Hold the target at a spot (bob/wobble continue). Used for the Ready state.</summary>
+        public void Park(Vector2 worldPos)
+        {
+            parked = true;
+            transform.position = new Vector3(worldPos.x, worldPos.y, transform.position.z);
+            velocity = smoothVelRef = Vector2.zero;
+        }
+
+        public void Release()
+        {
+            parked = false;
+            PickGoal();
+        }
+
+        private bool parked;
+
         private void OnEnable()
         {
             bobPhase = Random.value * 10f;
@@ -55,6 +71,9 @@ namespace FlipStrike
 
         private void Update()
         {
+            Animate();
+            if (parked) return;
+
             Vector2 pos = transform.position;
             if ((goal - pos).sqrMagnitude < arriveDistance * arriveDistance) PickGoal();
 
@@ -66,14 +85,15 @@ namespace FlipStrike
             pos.x = Mathf.Clamp(pos.x, inner.xMin, inner.xMax);
             pos.y = Mathf.Clamp(pos.y, inner.yMin, inner.yMax);
             transform.position = new Vector3(pos.x, pos.y, transform.position.z);
+        }
 
-            if (visual != null)
-            {
-                bobPhase += Time.deltaTime * bobSpeed;
-                float s = 1f + Mathf.Sin(bobPhase) * bobScale;
-                visual.localScale = new Vector3(s, s, 1f);
-                visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(bobPhase * 0.7f) * wobbleDegrees);
-            }
+        private void Animate()
+        {
+            if (visual == null) return;
+            bobPhase += Time.deltaTime * bobSpeed;
+            float s = 1f + Mathf.Sin(bobPhase) * bobScale;
+            visual.localScale = new Vector3(s, s, 1f);
+            visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(bobPhase * 0.7f) * wobbleDegrees);
         }
 
         private Rect InnerArea()
