@@ -65,6 +65,8 @@ Suggested script (~90 s):
 6. Press **Space** → play again; hit once, then let the timer run out (watch the red last-10-seconds pulse) → **TIME'S UP** → Level Complete with 1/2 and bonus 0.
 7. Optional: show a back-to-back **2X STREAK!**
 
+The drawn bottle (spins in, lands upright on a hit, tips over on a miss) makes each "landing" easy to follow in the video - keep it on.
+
 Upload to **Google Drive** (Share → *Anyone with the link* → Viewer) or **YouTube** (*Unlisted*). Check the link in incognito.
 
 ---
@@ -94,3 +96,4 @@ Upload to **Google Drive** (Share → *Anyone with the link* → Viewer) or **Yo
 - **Space** — start / play again
 - **Left-click on the target** — correct flip · **anywhere else on the water** — miss
 - **M** — mute sounds
+- **B** — switch the simulated bottle flip on/off (on by default; the real arcade uses a physical bottle)
