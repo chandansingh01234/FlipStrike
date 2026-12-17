@@ -13,7 +13,7 @@
 
 **Tools.** Unity 6000.4.8f1 (URP 2D), DOTween (free), TextMeshPro, Particle System and a URP water shader. All art and placeholder sounds are made in Unity from code. A drawn bottle flip shows each mouse "landing" in this simulation only (B toggles it). Bonus: a streak effect and sound hooks.
 
-**AI usage.** Claude (Claude Code) wrote the C# scripts, the shader, the scene-building tool, the animation sequences and a first draft of these notes. I set the design direction, chose the fonts and the 2.5D style, tested every step and decided on the changes. A detailed log is in NOTES.md in the repo.
+**AI usage.** I used Claude (Claude Code) as a coding assistant to move fast within the 3–5 hour budget. It generated the C# scripts, the water shader, the scene-building tool and the DOTween animation sequences, plus a first draft of these notes. I directed the work. I set the design direction (a sporty stadium-over-a-pool look, then a top-down 2.5D style based on my own reference), chose the fonts and tools, and decided what to build and what to leave out to stay within the brief. I tested every step in Unity and in the browser, found and reported a bug where clicks failed in the Editor, and reviewed each result before moving on. Working this way let me spend my time on design decisions, clarity and polish. A detailed log is in NOTES.md in the repo.
 
 ## Fonts
 - **Bebas Neue** (Google Fonts, SIL OFL): big numbers, titles, logo
