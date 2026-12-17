@@ -70,7 +70,18 @@ namespace FlipStrike.EditorTools
             Directory.CreateDirectory(SpritesDir);
             BakeSprite("Circle", 512, (x, y, s) => DiscAlpha(x, y, s, 0.5f));
             BakeSprite("Square", 16, (x, y, s) => 1f);
+            BakeSprite("SoftCircle", 256, SoftAlpha);
+            BakeSprite("Ring", 512, (x, y, s) => Mathf.Clamp01(DiscAlpha(x, y, s, 0.5f) - DiscAlpha(x, y, s, 0.465f)));
             AssetDatabase.Refresh();
+        }
+
+        /// <summary>Soft radial falloff (smoothstep) for shadows and glows.</summary>
+        private static float SoftAlpha(int x, int y, int size)
+        {
+            float c = (size - 1) * 0.5f;
+            float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) / (size * 0.5f);
+            float a = Mathf.Clamp01(1f - d);
+            return a * a * (3f - 2f * a);
         }
 
         /// <summary>Anti-aliased disc: radius as a fraction of the texture size.</summary>
@@ -116,7 +127,8 @@ namespace FlipStrike.EditorTools
         public static void RebuildMainScene()
         {
             CreateLevelAssets();
-            if (LoadSprite("Circle") == null) BakeBaseSprites();
+            if (LoadSprite("Circle") == null || LoadSprite("Ring") == null || LoadSprite("SoftCircle") == null)
+                BakeBaseSprites();
 
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             foreach (var go in scene.GetRootGameObjects())
@@ -133,7 +145,7 @@ namespace FlipStrike.EditorTools
 
             var gameGroup = new GameObject("--- GAME ---");
             var uiGroup = new GameObject("--- UI ---");
-            new GameObject("--- FX ---");
+            var fxGroup = new GameObject("--- FX ---");
 
             // Game systems
             var gm = new GameObject("GameManager").AddComponent<GameManager>();
@@ -145,22 +157,48 @@ namespace FlipStrike.EditorTools
             for (int i = 0; i < levels.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = levels[i];
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            // Water (placeholder: flat colour; animated in Step 3)
-            var water = NewSprite("Water", gameGroup.transform, LoadSprite("Square"), Hex("#1478D4"), -10);
-            // Overfills 1920x1080 so no edge shows on wider/narrower windows.
+            // Water: animated shader on a quad that overfills 1920x1080 (no edge on other aspects).
+            var water = NewSprite("Water", gameGroup.transform, LoadSprite("Square"), Color.white, -10);
             water.transform.localScale = new Vector3(30f, 16f, 1);
+            water.sharedMaterial = WaterMaterial();
 
-            // Target (placeholder bullseye from circles; proper art in Step 3)
+            // Target: bold bullseye built from flat circles (own art), with shadow, shine and pulse.
             var target = new GameObject("Target");
             target.transform.SetParent(gameGroup.transform);
             var mover = target.AddComponent<TargetMover>();
+            var circle = LoadSprite("Circle");
+            var soft = LoadSprite("SoftCircle");
+            var ringSprite = LoadSprite("Ring");
+            var orange = Hex("#FF4A1C");
+            var navy = Hex("#0B1020");
+
+            var shadow = NewSprite("Shadow", target.transform, soft, new Color(0.02f, 0.05f, 0.15f, 0.55f), -6);
+            shadow.transform.localPosition = new Vector3(0.05f, -0.07f, 0);
+            shadow.transform.localScale = Vector3.one * 1.3f;
+
+            var pulse = new GameObject("Pulse").AddComponent<TargetPulse>();
+            pulse.transform.SetParent(target.transform, false);
+            var pulseA = NewSprite("PulseRing_A", pulse.transform, ringSprite, Color.white, -4);
+            var pulseB = NewSprite("PulseRing_B", pulse.transform, ringSprite, Color.white, -4);
+            SetArray(pulse, "rings", pulseA, pulseB);
+
             var visual = new GameObject("Visual").transform;
             visual.SetParent(target.transform, false);
-            var circle = LoadSprite("Circle");
-            NewSprite("Ring_Outer", visual, circle, Hex("#FF4A1C"), 0).transform.localScale = Vector3.one;
-            NewSprite("Ring_Mid", visual, circle, Color.white, 1).transform.localScale = Vector3.one * 0.66f;
-            NewSprite("Bull", visual, circle, Hex("#FF4A1C"), 2).transform.localScale = Vector3.one * 0.33f;
+            Ring(visual, "Outline", circle, navy, 1.00f, 0);
+            Ring(visual, "Ring_1", circle, orange, 0.93f, 1);
+            Ring(visual, "Ring_2", circle, Color.white, 0.74f, 2);
+            Ring(visual, "Ring_3", circle, orange, 0.55f, 3);
+            Ring(visual, "Ring_4", circle, Color.white, 0.36f, 4);
+            Ring(visual, "Bull", circle, orange, 0.18f, 5);
+            var shine = NewSprite("Shine", visual, soft, new Color(1f, 1f, 1f, 0.22f), 6);
+            shine.transform.localPosition = new Vector3(-0.16f, 0.18f, 0);
+            shine.transform.localScale = new Vector3(0.55f, 0.4f, 1);
             Set(mover, "visual", visual);
+
+            // Water ripples (ambient + target wake; hits/misses use it in Step 5)
+            var ripples = new GameObject("WaterRipples").AddComponent<WaterRipples>();
+            ripples.transform.SetParent(fxGroup.transform);
+            Set(ripples, "target", mover);
 
             var targetCtl = target.AddComponent<TargetController>();
             Set(targetCtl, "game", gm);
@@ -231,6 +269,33 @@ namespace FlipStrike.EditorTools
             sr.color = color;
             sr.sortingOrder = order;
             return sr;
+        }
+
+        private static void Ring(Transform parent, string name, Sprite sprite, Color color, float scale, int order)
+        {
+            NewSprite(name, parent, sprite, color, order).transform.localScale = Vector3.one * scale;
+        }
+
+        private static Material WaterMaterial()
+        {
+            const string path = Root + "/Materials/Water.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                Directory.CreateDirectory(Root + "/Materials");
+                mat = new Material(Shader.Find("FlipStrike/Water"));
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            return mat;
+        }
+
+        private static void SetArray(Object target, string field, params Object[] values)
+        {
+            var so = new SerializedObject(target);
+            var p = so.FindProperty(field);
+            p.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static RectTransform NewRect(string name, Transform parent)
