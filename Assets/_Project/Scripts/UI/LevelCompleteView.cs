@@ -63,6 +63,11 @@ namespace FlipStrike
         [SerializeField] private float delayAfterFlips = 0.9f;
         [SerializeField] private float delayAfterTimeUp = 0.85f;
 
+        /// <summary>Sound hook: 0 = GET READY, then 3, 2, 1.</summary>
+        public event System.Action<int> CountdownBeat;
+        /// <summary>Sound hook: fires as score numbers roll up.</summary>
+        public event System.Action ScoreTick;
+
         private Sequence show;
         private Tween pressLoop;
 
@@ -143,9 +148,9 @@ namespace FlipStrike
                 show.Insert(tc + i * 0.1f, row.DOFade(1f, 0.25f).From(0f));
                 show.Insert(tc + i * 0.1f, rt.DOAnchorPosX(rt.anchoredPosition.x, 0.35f).From(new Vector2(rt.anchoredPosition.x - 60f, 0)).SetEase(Ease.OutCubic));
             }
-            show.Insert(tc + 0.2f, UIAnim.CountTo(flipsValue, 0, r.FlipPoints, 0.5f));
-            show.Insert(tc + 0.65f, UIAnim.CountTo(bonusValue, 0, r.TimeBonus, 0.6f));
-            show.Insert(tc + 1.2f, UIAnim.CountTo(totalValue, 0, r.Total, 0.7f));
+            show.Insert(tc + 0.2f, UIAnim.CountTo(flipsValue, 0, r.FlipPoints, 0.5f, onStep: RaiseTick));
+            show.Insert(tc + 0.65f, UIAnim.CountTo(bonusValue, 0, r.TimeBonus, 0.6f, onStep: RaiseTick));
+            show.Insert(tc + 1.2f, UIAnim.CountTo(totalValue, 0, r.Total, 0.7f, onStep: RaiseTick));
             show.InsertCallback(tc + 1.9f, () => UIAnim.Punch(totalValue.transform, 0.25f, 0.45f));
 
             // 5. Level path and next level card.
@@ -160,19 +165,22 @@ namespace FlipStrike
 
             // 6. GET READY -> 3 -> 2 -> 1, then the play-again prompt.
             float tg = tc + 2.4f;
-            Beat(tg, "GET READY", 0.75f, lime, 0.62f);
-            Beat(tg + 0.8f, "3", 0.6f, Color.white, 1f);
-            Beat(tg + 1.4f, "2", 0.6f, Color.white, 1f);
-            Beat(tg + 2.0f, "1", 0.6f, Color.white, 1f);
+            Beat(tg, "GET READY", 0.75f, lime, 0.62f, 0);
+            Beat(tg + 0.8f, "3", 0.6f, Color.white, 1f, 3);
+            Beat(tg + 1.4f, "2", 0.6f, Color.white, 1f, 2);
+            Beat(tg + 2.0f, "1", 0.6f, Color.white, 1f, 1);
             show.InsertCallback(tg + 2.65f, ShowPressSpace);
         }
 
         /// <summary>One countdown beat: punch in from big, hold, shrink away.</summary>
-        private void Beat(float at, string word, float length, Color color, float size)
+        private void RaiseTick() => ScoreTick?.Invoke();
+
+        private void Beat(float at, string word, float length, Color color, float size, int beat)
         {
             var t = countdown.transform;
             show.InsertCallback(at, () =>
             {
+                CountdownBeat?.Invoke(beat);
                 countdown.text = word;
                 countdown.color = color;
                 countdown.alpha = 0f;

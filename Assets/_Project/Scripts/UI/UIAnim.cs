@@ -23,12 +23,18 @@ namespace FlipStrike
         }
 
         /// <summary>Count a number up/down on a text with a decelerating ease.</summary>
-        public static Tween CountTo(TMP_Text text, int from, int to, float duration, string format = "{0}")
+        public static Tween CountTo(TMP_Text text, int from, int to, float duration, string format = "{0}",
+                                    System.Action onStep = null)
         {
             text.DOKill();
             int shown = from;
             text.text = string.Format(format, from);
-            return DOTween.To(() => shown, v => { shown = v; text.text = string.Format(format, v); }, to, duration)
+            return DOTween.To(() => shown, v =>
+                          {
+                              if (v != shown) onStep?.Invoke();
+                              shown = v;
+                              text.text = string.Format(format, v);
+                          }, to, duration)
                           .SetEase(Ease.OutCubic).SetTarget(text).SetLink(text.gameObject);
         }
     }

@@ -78,6 +78,21 @@ namespace FlipStrike.EditorTools
             Set(fx, "cameraRig", cam);
         }
 
+        /// <summary>Sound hooks: one 2D AudioSource, placeholder clips synthesised at runtime.</summary>
+        private static void BuildAudio(GameManager gm)
+        {
+            var go = new GameObject("--- AUDIO ---");
+            var src = go.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            src.spatialBlend = 0f;
+            var hooks = go.AddComponent<SfxHooks>();
+            Set(hooks, "game", gm);
+            Set(hooks, "fx", Object.FindAnyObjectByType<FXController>());
+            Set(hooks, "timer", Object.FindAnyObjectByType<TimerView>());
+            Set(hooks, "levelComplete", Object.FindAnyObjectByType<LevelCompleteView>(FindObjectsInactive.Include));
+            Set(hooks, "source", src);
+        }
+
         private static ParticleSystem Burst(string name, Transform parent, Material mat, int count, Vector2 speed,
                                             Vector2 size, Vector2 life, Gradient overLife, bool stretch, float drag,
                                             int order, float radius)

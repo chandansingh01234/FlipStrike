@@ -75,9 +75,17 @@ namespace FlipStrike
         [SerializeField] private Color timeUpColor = new Color(1f, 0.176f, 0.333f);   // #FF2D55
         [SerializeField] private Color bannerColor = new Color(0.776f, 1f, 0.239f);   // lime
 
+        [Header("Streak (back-to-back hits, no miss in between)")]
+        [SerializeField] private Color streakColor = new Color(1f, 0.788f, 0.235f);   // gold
+
+        /// <summary>Consecutive hits without a miss. Fires on every hit (1, 2, ...) and with 0 on a miss.</summary>
+        public event System.Action<int> StreakChanged;
+        public int Streak { get; private set; }
+
         private void OnLevelStarted()
         {
             hitCount = 0;
+            Streak = 0;
             Banner("GO!", goColor);
         }
 
@@ -114,15 +122,29 @@ namespace FlipStrike
             NextPopup().PlayScore($"+{GameManager.PointsPerFlip}", pp, scoreColor);
 
             // 4. Short banner below the timer (never over the middle for long).
-            Banner(bannerWords[hitCount % bannerWords.Length], bannerColor);
+            Streak++;
+            if (Streak >= 2)
+            {
+                // Bonus: back-to-back streak - gold banner, a third (gold) shockwave, extra sparks, bigger kick.
+                Banner($"{Streak}X STREAK!", streakColor);
+                Shock(c, 0.16f, streakColor, 3.4f);
+                DOVirtual.DelayedCall(0.12f, () => Emit(hitSparks, c)).SetLink(gameObject);
+                ripples.Spawn(c, 1.6f);
+            }
+            else
+            {
+                Banner(bannerWords[hitCount % bannerWords.Length], bannerColor);
+            }
             hitCount++;
+            StreakChanged?.Invoke(Streak);
 
-            // 7. Small shake.
-            Shake(shakeStrength, 0.28f);
+            // 7. Small shake (a bit bigger on a streak).
+            Shake(Streak >= 2 ? shakeStrength * 1.6f : shakeStrength, 0.3f);
         }
 
         private void OnMiss(Vector2 pos)
         {
+            if (Streak > 0) { Streak = 0; StreakChanged?.Invoke(0); }
             Emit(missSplash, pos);
             ripples.Spawn(pos, 0.7f);
             NextPopup().PlayMiss("MISS", ClampPopup(pos + new Vector2(0, 0.45f)), missColor);

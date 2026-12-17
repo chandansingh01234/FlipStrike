@@ -231,6 +231,7 @@ namespace FlipStrike.EditorTools
             BuildFx(fxGroup.transform, canvasGo.transform.Find("HUD"), gm, ripples, mover, body, flash, cam.transform);
 
             BuildLevelComplete(canvasGo.transform, gm);
+            BuildAudio(gm);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
