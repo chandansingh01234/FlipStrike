@@ -19,6 +19,9 @@ Shader "FlipStrike/Water"
         _RippleSpeed ("Ripple Speed (units/s)", Float) = 3.2
         _RippleWidth ("Ripple Width", Float) = 0.22
         _RippleLife ("Ripple Life (s)", Float) = 1.5
+        _PoolInner ("Pool Inner Half Size (xy)", Vector) = (9.26, 5.06, 0, 0)
+        _WallShade ("Wall Shadow", Range(0, 1)) = 0.45
+        _Sparkle ("Caustic Sparkle", Range(0, 1)) = 0.45
     }
 
     SubShader
@@ -49,6 +52,9 @@ Shader "FlipStrike/Water"
                 float _RippleSpeed;
                 float _RippleWidth;
                 float _RippleLife;
+                float4 _PoolInner;
+                float _WallShade;
+                float _Sparkle;
             CBUFFER_END
 
             // Set globally by WaterRipples.cs. xy = world centre, z = start time, w = strength.
@@ -181,6 +187,8 @@ Shader "FlipStrike/Water"
                 float caustic = saturate(c1 * c2 * 1.1 + (c1 + c2) * 0.22);
                 caustic *= 0.5 + 0.5 * waves;
                 col += _CausticColor.rgb * caustic * _CausticStrength;
+                // bright sparkles where both caustic layers cross (glossy, sunny pool)
+                col += smoothstep(0.5, 0.92, c1 * c2) * _Sparkle * half3(0.85, 0.97, 1.0);
 
                 // --- soft sun sheen drifting across the surface (smooth, no blocky glints)
                 float sheen = smoothstep(0.62, 0.9, fbm(p * 0.35 + warp + float2(t * 0.05, -t * 0.03)));
@@ -188,6 +196,14 @@ Shader "FlipStrike/Water"
 
                 // --- ripple rings
                 col += _CausticColor.rgb * ringLight * 0.7 + ringLight * 0.15;
+
+                // --- pool walls: light from the top-left, so the top and left walls throw a shadow
+                //     into the water and the bottom/right walls only a thin one (depth below the rim)
+                float dTop = _PoolInner.y - p.y, dBottom = p.y + _PoolInner.y;
+                float dLeft = p.x + _PoolInner.x, dRight = _PoolInner.x - p.x;
+                float wall = exp(-max(dTop, 0.0) / 0.55) * 0.9 + exp(-max(dLeft, 0.0) / 0.5) * 0.75
+                           + exp(-max(dBottom, 0.0) / 0.22) * 0.35 + exp(-max(dRight, 0.0) / 0.22) * 0.35;
+                col *= 1.0 - saturate(wall) * _WallShade;
 
                 // --- vignette (keeps the eye on the play area)
                 float2 q = p / float2(9.6, 5.4);

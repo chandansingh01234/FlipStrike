@@ -12,6 +12,11 @@ namespace FlipStrike
         [SerializeField] private GameManager game;
         [SerializeField] private HitDetector hitDetector;
         [SerializeField] private Camera worldCamera;
+        [Tooltip("Optional: drawn bottle for the mouse simulation (B toggles it).")]
+        [SerializeField] private BottleFlip bottleFlip;
+
+        private void OnEnable() { if (bottleFlip != null) game.LevelStarted += bottleFlip.ResetAll; }
+        private void OnDisable() { if (bottleFlip != null) game.LevelStarted -= bottleFlip.ResetAll; }
 
         private void Update()
         {
@@ -24,13 +29,27 @@ namespace FlipStrike
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
                 game.RequestStart();
+            if (keyboard != null && keyboard.bKey.wasPressedThisFrame && bottleFlip != null)
+                bottleFlip.Enabled = !bottleFlip.Enabled;
 
             if (!TryGetPress(out Vector2 screen)) return;
             if (game.State != GameState.Playing) return;
 
             Vector2 world = worldCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -worldCamera.transform.position.z));
 
-            if (hitDetector.IsHit(world)) game.RegisterHit(world);
+            // Judged at the moment of the click (where the player aimed).
+            bool hit = hitDetector.IsHit(world);
+            if (bottleFlip != null && bottleFlip.Enabled)
+            {
+                // Simulation: the scored moment is the bottle touching down ~0.25 s later.
+                bottleFlip.Throw(world, hit, landed =>
+                {
+                    if (hit) game.RegisterHit(landed);
+                    else game.RegisterMiss(landed);
+                });
+                return;
+            }
+            if (hit) game.RegisterHit(world);
             else game.RegisterMiss(world);
         }
 

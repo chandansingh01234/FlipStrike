@@ -130,6 +130,8 @@ namespace FlipStrike.EditorTools
             if (LoadSprite("Circle") == null || LoadSprite("Ring") == null || LoadSprite("SoftCircle") == null)
                 BakeBaseSprites();
 
+            BakePoolSprites();
+
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             foreach (var go in scene.GetRootGameObjects())
                 if (go.GetComponent<Camera>() == null && go.name != "Global Light 2D")
@@ -161,6 +163,7 @@ namespace FlipStrike.EditorTools
             var water = NewSprite("Water", gameGroup.transform, LoadSprite("Square"), Color.white, -10);
             water.transform.localScale = new Vector3(30f, 16f, 1);
             water.sharedMaterial = WaterMaterial();
+            BuildPoolRim(gameGroup.transform, water.sharedMaterial);
 
             // Target: bold bullseye built from flat circles (own art), with shadow, shine and pulse.
             var target = new GameObject("Target");
@@ -198,6 +201,7 @@ namespace FlipStrike.EditorTools
             shine.transform.localScale = new Vector3(0.55f, 0.4f, 1);
             Set(mover, "visual", visual);
             var flash = NewSprite("HitFlash", body, circle, new Color(1, 1, 1, 0), 7);
+            AddTargetDepth(target.transform, visual, shadow);
 
             // Water ripples (ambient + target wake; hits/misses use it in Step 5)
             var ripples = new GameObject("WaterRipples").AddComponent<WaterRipples>();
@@ -216,6 +220,7 @@ namespace FlipStrike.EditorTools
             Set(click, "game", gm);
             Set(click, "hitDetector", hit);
             Set(click, "worldCamera", cam);
+            Set(click, "bottleFlip", BuildBottleFlip(gameGroup.transform, mover));
 
             // UI
             var canvasGo = new GameObject("Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));

@@ -31,17 +31,20 @@ Material:
     m_Floats:
     - _CausticScale: 0.42
     - _CausticSpeed: 0.5
-    - _CausticStrength: 0.3
+    - _CausticStrength: 0.4
     - _RippleLife: 1.5
     - _RippleSpeed: 3.2
     - _RippleWidth: 0.22
-    - _TileStrength: 0.07
-    - _Vignette: 0.35
+    - _Sparkle: 0.38
+    - _TileStrength: 0.1
+    - _Vignette: 0.18
+    - _WallShade: 0.45
     - _WaveScale: 0.22
     - _WaveSpeed: 0.18
     m_Colors:
     - _CausticColor: {r: 0.37299994, g: 0.827, b: 1, a: 1}
-    - _DeepColor: {r: 0.039, g: 0.23899996, b: 0.56899995, a: 1}
-    - _ShallowColor: {r: 0.07799999, g: 0.47099996, b: 0.831, a: 1}
+    - _DeepColor: {r: 0.039215688, g: 0.2784314, b: 0.6509804, a: 1}
+    - _PoolInner: {r: 9.18, g: 4.98, b: 0, a: 0}
+    - _ShallowColor: {r: 0.101960786, g: 0.56078434, b: 0.91764706, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

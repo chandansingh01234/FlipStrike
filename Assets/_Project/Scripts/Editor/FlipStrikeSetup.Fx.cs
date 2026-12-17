@@ -71,6 +71,7 @@ namespace FlipStrike.EditorTools
             Set(fx, "targetFlash", flash);
             Set(fx, "hitSplash", hitSplash);
             Set(fx, "hitSparks", hitSparks);
+            Set(fx, "hitCrown", BuildCrownSplash(fxGroup, mat));
             Set(fx, "missSplash", missSplash);
             SetArray(fx, "shockwaves", shocks);
             SetArray(fx, "popups", popups);

@@ -22,6 +22,7 @@ namespace FlipStrike
         [Header("Particles")]
         [SerializeField] private ParticleSystem hitSplash;
         [SerializeField] private ParticleSystem hitSparks;
+        [SerializeField] private ParticleSystem hitCrown;
         [SerializeField] private ParticleSystem missSplash;
 
         [Header("Pools")]
@@ -112,6 +113,7 @@ namespace FlipStrike
             // 2. Splash + sparks + water rings.
             Emit(hitSplash, c);
             Emit(hitSparks, c);
+            Emit(hitCrown, c);
             ripples.Spawn(c, 1.2f);
             Shock(c, 0f, shockColor, 2.6f);
             Shock(c, 0.08f, shockColor2, 2.0f);

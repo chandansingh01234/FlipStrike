@@ -16,6 +16,7 @@ namespace FlipStrike.EditorTools
         // Palette (see CLAUDE.md section 6)
         private static readonly Color Navy = new Color(0.043f, 0.063f, 0.125f);       // #0B1020
         private static readonly Color Lime = new Color(0.776f, 1f, 0.239f);           // #C6FF3D
+        private static readonly Color PlateEdgeColor = new Color(0.25f, 0.63f, 1f, 0.95f);   // glowing blue edge
         private static readonly Color Gold = new Color(1f, 0.788f, 0.235f);           // #FFC93C
         private static readonly Color OrangeC = new Color(1f, 0.29f, 0.11f);          // #FF4A1C
 
@@ -207,6 +208,7 @@ namespace FlipStrike.EditorTools
             // --- LEVEL 1 / 5 (top-left)
             var lvl = Anchored(NewRect("LevelPlate", hud), new Vector2(0, 1), new Vector2(36, -24), new Vector2(330, 136));
             Stretchy(Sliced(lvl, "Plate", plateSprite, plateColor).rectTransform, 0);
+            GlossPlate(lvl, PlateEdgeColor);
             AccentChips(lvl, new Vector2(30, -18));
             Txt(lvl, "Label", "LEVEL", s_LabelSemi, 34, new Color(1, 1, 1, 0.72f), TextAlignmentOptions.Left,
                 new Vector2(0, 1), new Vector2(82, -14), new Vector2(220, 40), spacing: 10);
@@ -216,6 +218,7 @@ namespace FlipStrike.EditorTools
             // --- SCORE (top-right)
             var sc = Anchored(NewRect("ScorePlate", hud), new Vector2(1, 1), new Vector2(-36, -24), new Vector2(380, 136));
             Stretchy(Sliced(sc, "Plate", plateSprite, plateColor).rectTransform, 0);
+            GlossPlate(sc, PlateEdgeColor);
             Txt(sc, "Label", "SCORE", s_LabelSemi, 34, new Color(1, 1, 1, 0.72f), TextAlignmentOptions.Right,
                 new Vector2(1, 1), new Vector2(-66, -14), new Vector2(260, 40), spacing: 10);
             var scoreValue = Txt(sc, "Value", "0", s_Display, 100, Gold, TextAlignmentOptions.Right,
@@ -253,6 +256,7 @@ namespace FlipStrike.EditorTools
             var fpBg = Sliced(fp, "Plate", plateSprite, plateColor);
             Stretchy(fpBg.rectTransform, 0);
             fpBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            GlossPlate(fp, PlateEdgeColor);
             Txt(fp, "Label", "FLIPS", s_Label, 46, new Color(1, 1, 1, 0.85f), TextAlignmentOptions.Right,
                 new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(110, 60), spacing: 6);
             var slots = NewRect("Slots", fp);
