@@ -269,17 +269,41 @@ namespace FlipStrike.EditorTools
             Set(flipSlots, "container", slots);
             Set(flipSlots, "countText", count);
 
-            // --- Ready state prompt (not a menu: just the pre-start state of this screen)
+            // --- Ready state (not a menu: just the pre-start state of this screen)
             var ready = NewRect("ReadyPrompt", hud);
             Stretch(ready);
-            var title = Txt(ready, "Title", "FLIP <color=#FF4A1C>STRIKE</color>", s_Display, 210, Color.white,
-                TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), new Vector2(0, 250), new Vector2(1400, 230));
+            var readyGroup = ready.gameObject.AddComponent<CanvasGroup>();
+            readyGroup.blocksRaycasts = false;
+            var logo = Anchored(NewRect("Logo", ready), new Vector2(0.5f, 0.5f), new Vector2(0, 250), new Vector2(1400, 230));
+            logo.gameObject.AddComponent<CanvasGroup>();
+            var title = Txt(logo, "Title", "FLIP <color=#FF4A1C>STRIKE</color>", s_Display, 210, Color.white,
+                TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1400, 230));
             title.fontStyle = FontStyles.Italic;
             title.fontSharedMaterial = s_DisplayShadow;
+            // Speed stripes trailing the logo (motion to the right, like the italic lean).
+            var stripes = new RectTransform[3];
+            float[] widths = { 300, 220, 150 };
+            Color[] cols = { Lime, new Color(Lime.r, Lime.g, Lime.b, 0.55f), OrangeC };
+            for (int i = 0; i < 3; i++)
+            {
+                var st = Anchored(NewRect($"Stripe_{i + 1}", ready), new Vector2(0.5f, 0.5f),
+                                  new Vector2(-420 - widths[i] * 0.5f + i * 18, 292 - i * 40), new Vector2(widths[i], 16));
+                st.pivot = new Vector2(0.5f, 0.5f);
+                var img = Sliced(st, "Plate", plateSprite, cols[i]);
+                Stretchy(img.rectTransform, 0);
+                img.pixelsPerUnitMultiplier = 6f;
+                stripes[i] = st;
+            }
             var pressPlate = Anchored(NewRect("PressPlate", ready), new Vector2(0.5f, 0.5f), new Vector2(0, 92), new Vector2(620, 92));
             Stretchy(Sliced(pressPlate, "Plate", plateSprite, Lime).rectTransform, 0);
             Txt(pressPlate, "Text", "PRESS SPACE TO START", s_Label, 50, Navy, TextAlignmentOptions.Center,
                 new Vector2(0.5f, 0.5f), new Vector2(0, -2), new Vector2(600, 80), spacing: 4);
+            var readyView = ready.gameObject.AddComponent<ReadyView>();
+            Set(readyView, "game", gm);
+            Set(readyView, "group", readyGroup);
+            Set(readyView, "logo", logo);
+            SetArray(readyView, "stripes", stripes);
+            Set(readyView, "pressPlate", pressPlate);
 
             var hudCtl = hud.gameObject.AddComponent<HUDController>();
             Set(hudCtl, "game", gm);
@@ -287,7 +311,7 @@ namespace FlipStrike.EditorTools
             Set(hudCtl, "flipSlots", flipSlots);
             Set(hudCtl, "score", scoreView);
             Set(hudCtl, "timer", timerView);
-            Set(hudCtl, "readyPrompt", ready.gameObject);
+            SetArray(hudCtl, "introBlocks", lvl, timerRoot, sc, fp);
         }
 
         // ---------------------------------------------------------------- UI helpers

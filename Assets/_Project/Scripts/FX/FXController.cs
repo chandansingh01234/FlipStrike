@@ -60,6 +60,7 @@ namespace FlipStrike
             game.Hit += OnHit;
             game.Missed += OnMiss;
             game.LevelStarted += OnLevelStarted;
+            game.LevelEnded += OnLevelEnded;
         }
 
         private void OnDisable()
@@ -67,9 +68,24 @@ namespace FlipStrike
             game.Hit -= OnHit;
             game.Missed -= OnMiss;
             game.LevelStarted -= OnLevelStarted;
+            game.LevelEnded -= OnLevelEnded;
         }
 
-        private void OnLevelStarted() => hitCount = 0;
+        [SerializeField] private Color goColor = Color.white;
+        [SerializeField] private Color timeUpColor = new Color(1f, 0.176f, 0.333f);   // #FF2D55
+        [SerializeField] private Color bannerColor = new Color(0.776f, 1f, 0.239f);   // lime
+
+        private void OnLevelStarted()
+        {
+            hitCount = 0;
+            Banner("GO!", goColor);
+        }
+
+        /// <summary>Time ran out: a short red beat so the ending reads clearly before the result card.</summary>
+        private void OnLevelEnded(LevelResult r)
+        {
+            if (!r.CompletedByFlips) Banner("TIME'S UP!", timeUpColor);
+        }
 
         private void OnHit(Vector2 clickPos, int flips, int score)
         {
@@ -98,7 +114,7 @@ namespace FlipStrike
             NextPopup().PlayScore($"+{GameManager.PointsPerFlip}", pp, scoreColor);
 
             // 4. Short banner below the timer (never over the middle for long).
-            Banner(bannerWords[hitCount % bannerWords.Length]);
+            Banner(bannerWords[hitCount % bannerWords.Length], bannerColor);
             hitCount++;
 
             // 7. Small shake.
@@ -157,9 +173,10 @@ namespace FlipStrike
             return new Vector3(p.x, p.y, 0);
         }
 
-        private void Banner(string word)
+        private void Banner(string word, Color color)
         {
             if (banner == null) return;
+            banner.color = color;
             var t = banner.transform;
             banner.DOKill();
             t.DOKill();

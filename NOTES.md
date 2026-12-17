@@ -6,10 +6,13 @@
 - **Packages:** TextMeshPro (in uGUI 2.0), Timeline, Input System, URP, Shader Graph (with URP), DOTween 1.3.045 (free, from dotween.demigiant.com, in Assets/Plugins/DOTween)
 
 ## Design idea
-_To be written once the screens are built._
+Flip Strike is styled like a **stadium scoreboard over a swimming pool**. The table screen is a lit pool: moving caustics, pool tiles under the surface and soft ripples keep it alive, while the centre stays free for the bottle. The **bullseye** is the only warm, high-contrast object (orange/white rings with a navy outline and a pulsing "aim here" ring), so a first-time player knows where to aim at once. The HUD sits on the edges in **slanted broadcast plates**: LEVEL top-left, the timer ring top-centre, SCORE top-right, and the **flip slots** - the most important info - big at the bottom edge nearest the player. A correct flip is treated like a goal: impact squash, splash, shockwave, "+100", a STRIKE! banner and the slot popping lime. A miss is short and friendly. The Level Complete card works for both endings and turns the result into a clear story: what you scored, where you are on the 5-level path, and what comes next.
 
 ## Style choices
-_Palette, fonts and animation language — to be written._
+- **Palette:** pool blues (#0A3D91 / #1478D4 / caustic #5FD3FF), target orange #FF4A1C + white, HUD navy #0B1020, success lime #C6FF3D, score gold #FFC93C, warning red #FF2D55. Warm colours are reserved for the target and rewards, so the eye always finds them.
+- **Shapes:** italic parallelogram plates, speed stripes and chips - motion and sport, never cartoonish.
+- **Type:** condensed, all-caps, high contrast; numbers 100 px+ so they read from ~1 m above and from a distance (checked at 25-50% scale).
+- **Motion:** nothing linear - OutBack/OutElastic overshoot on pops, anticipation dips before fills, OutCubic decelerating rises, InOutSine idle loops; feedback is fast (~1 s) so it never slows the game or blocks the play area.
 
 ## Fonts
 - **Bebas Neue** (Google Fonts, SIL OFL) - big numbers, titles, logo
@@ -28,3 +31,4 @@ Log of where AI (Claude, via Claude Code) helped. Update after every step.
 | Step 5 | Wrote `FXController` (hit: target squash + flash, splash + spark particles, shockwave rings, ripples, "+100", STRIKE!/NICE ONE!/BULLSEYE! banner, small camera shake; miss: small splash, ripple, "MISS") and `FloatingText`; built particle systems, pools and banner in the scene builder | — |
 | Fix | Found that the open Device Simulator tab disables the mouse; `ClickInput` now re-enables the mouse in the Editor and also accepts touch | Reported the bug |
 | Step 6 | Wrote `LevelCompleteView` (full DOTween timeline for both endings), `LevelPathView`, `LevelNode`, `ConfettiBurst` (UI confetti from tweened rectangles), restart unlock in `GameManager`, HUD score sync; baked Check/Lock icons, LevelNode prefab and the Level Complete layout in the scene builder | — |
+| Step 7 | Polish: `ReadyView` (logo slam, speed stripes, idle float, exit), GO! and TIME'S UP! beats, HUD kick-in on level start, target no longer teleports on start, Level Complete fades out on replay, DOTween capacity set at startup, readability check at 25-50% scale; drafted the design notes above | Reviewed and will edit the notes |

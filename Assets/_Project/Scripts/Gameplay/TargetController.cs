@@ -34,8 +34,8 @@ namespace FlipStrike
 
         private void OnLevelStarted()
         {
+            // Keep the current position: the target glides off from where it is (no teleport).
             mover.Configure(game.CurrentLevel);
-            mover.ResetPosition();
             mover.Release();
         }
     }

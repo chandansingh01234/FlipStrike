@@ -1,4 +1,5 @@
 using System;
+using DG.Tweening;
 using UnityEngine;
 
 namespace FlipStrike
@@ -47,6 +48,9 @@ namespace FlipStrike
 
         private void Awake()
         {
+            // Enough room for confetti + HUD + FX without DOTween resizing mid-game.
+            DOTween.SetTweensCapacity(1000, 250);
+
             if (levels == null || levels.Length == 0)
             {
                 Debug.LogError("GameManager: no LevelConfig assets assigned.", this);

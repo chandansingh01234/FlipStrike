@@ -61,7 +61,7 @@ namespace FlipStrike
         [Header("Timing")]
         [Tooltip("Let the hit celebration play before the screen comes in.")]
         [SerializeField] private float delayAfterFlips = 0.9f;
-        [SerializeField] private float delayAfterTimeUp = 0.35f;
+        [SerializeField] private float delayAfterTimeUp = 0.85f;
 
         private Sequence show;
         private Tween pressLoop;
@@ -71,13 +71,13 @@ namespace FlipStrike
         private void OnEnable()
         {
             game.LevelEnded += Show;
-            game.LevelStarted += HideInstant;
+            game.LevelStarted += HideAnimated;
         }
 
         private void OnDisable()
         {
             game.LevelEnded -= Show;
-            game.LevelStarted -= HideInstant;
+            game.LevelStarted -= HideAnimated;
         }
 
         private void HideInstant()
@@ -87,6 +87,19 @@ namespace FlipStrike
             confetti.Stop();
             root.alpha = 0f;
             root.gameObject.SetActive(false);
+        }
+
+        /// <summary>Replay: card drops away and the dim lifts quickly so play resumes at once.</summary>
+        private void HideAnimated()
+        {
+            if (!root.gameObject.activeSelf) return;
+            show?.Kill();
+            pressLoop?.Kill();
+            confetti.Stop();
+            show = DOTween.Sequence().SetLink(gameObject)
+                .Append(card.DOScale(0.92f, 0.22f).SetEase(Ease.InBack))
+                .Join(root.DOFade(0f, 0.25f).SetEase(Ease.InQuad))
+                .OnComplete(HideInstant);
         }
 
         private void Show(LevelResult r)
