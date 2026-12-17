@@ -230,18 +230,7 @@ namespace FlipStrike.EditorTools
             BuildHud(canvasGo.transform, gm);
             BuildFx(fxGroup.transform, canvasGo.transform.Find("HUD"), gm, ripples, mover, body, flash, cam.transform);
 
-            var lcGo = NewRect("LevelComplete", canvasGo.transform);
-            Stretch(lcGo);
-            var panel = NewRect("Panel", lcGo);
-            Stretch(panel);
-            var img = panel.gameObject.AddComponent<Image>();
-            img.color = new Color(0.043f, 0.063f, 0.125f, 0.85f);
-            var lcBody = NewText("Body", panel, "", 52, new Vector2(0.5f, 0.5f), Vector2.zero, TextAlignmentOptions.Center);
-            lcBody.rectTransform.sizeDelta = new Vector2(1600, 1000);
-            var lcView = lcGo.gameObject.AddComponent<LevelCompleteView>();
-            Set(lcView, "game", gm);
-            Set(lcView, "root", panel.gameObject);
-            Set(lcView, "bodyText", lcBody);
+            BuildLevelComplete(canvasGo.transform, gm);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

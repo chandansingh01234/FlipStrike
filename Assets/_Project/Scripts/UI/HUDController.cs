@@ -22,6 +22,7 @@ namespace FlipStrike
             game.LevelStarted += ResetHud;
             game.Hit += OnHit;
             game.TimerTick += timer.Tick;
+            game.LevelEnded += OnLevelEnded;
         }
 
         private void OnDisable()
@@ -30,6 +31,7 @@ namespace FlipStrike
             game.LevelStarted -= ResetHud;
             game.Hit -= OnHit;
             game.TimerTick -= timer.Tick;
+            game.LevelEnded -= OnLevelEnded;
         }
 
         private void Start() => ResetHud();
@@ -53,6 +55,9 @@ namespace FlipStrike
         {
             if (readyPrompt != null) readyPrompt.SetActive(state == GameState.Ready);
         }
+
+        /// <summary>Keep the HUD score in step with the final total (incl. time bonus) behind the result screen.</summary>
+        private void OnLevelEnded(LevelResult r) => score.RollTo(r.Total, 1.2f);
 
         private void OnHit(Vector2 _, int flips, int newScore)
         {

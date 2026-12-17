@@ -16,8 +16,8 @@ namespace FlipStrike
         [SerializeField] private LevelConfig[] levels;
         [SerializeField] private int playLevelIndex = 0;
 
-        [Tooltip("Seconds after Level Complete appears before Space can restart (lets the panel finish entering).")]
-        [SerializeField] private float restartLockSeconds = 1.2f;
+        [Tooltip("Safety fallback: Space can restart after this many seconds even if the Level Complete view never unlocks it.")]
+        [SerializeField] private float restartLockSeconds = 4f;
 
         public GameState State { get; private set; } = GameState.Ready;
         public LevelConfig CurrentLevel => levels[playLevelIndex];
@@ -43,6 +43,7 @@ namespace FlipStrike
 
         private int lastDisplaySeconds;
         private float restartAllowedAt;
+        private bool restartUnlocked;
 
         private void Awake()
         {
@@ -78,9 +79,12 @@ namespace FlipStrike
         public void RequestStart()
         {
             if (State == GameState.Playing) return;
-            if (State == GameState.LevelComplete && Time.unscaledTime < restartAllowedAt) return;
+            if (State == GameState.LevelComplete && !restartUnlocked && Time.unscaledTime < restartAllowedAt) return;
             StartLevel();
         }
+
+        /// <summary>Called by the Level Complete screen once its panel has finished entering.</summary>
+        public void UnlockRestart() => restartUnlocked = true;
 
         public void RegisterHit(Vector2 worldPos)
         {
@@ -119,6 +123,7 @@ namespace FlipStrike
                                          Flips * PointsPerFlip, secondsLeft, bonus, completedByFlips);
             Score = LastResult.Total;
             restartAllowedAt = Time.unscaledTime + restartLockSeconds;
+            restartUnlocked = false;
 
             SetState(GameState.LevelComplete);
             LevelEnded?.Invoke(LastResult);
