@@ -15,7 +15,7 @@ MonoBehaviour:
   levelNumber: 2
   flipsNeeded: 3
   timeLimit: 30
-  targetSpeed: 1.9
+  targetSpeed: 3.5
   targetDiameter: 280
   speedLabel: Medium
   sizeLabel: Medium-large
