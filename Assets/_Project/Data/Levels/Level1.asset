@@ -15,8 +15,8 @@ MonoBehaviour:
   levelNumber: 1
   flipsNeeded: 2
   timeLimit: 30
-  targetSpeed: 1.2
-  targetDiameter: 320
+  targetSpeed: 3
+  targetDiameter: 300
   speedLabel: Slow
   sizeLabel: Large
   hintText: Land it on the target!
