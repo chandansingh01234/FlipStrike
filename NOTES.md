@@ -5,21 +5,27 @@
 - **Target:** WebGL, 1920×1080 landscape
 - **Packages:** TextMeshPro (in uGUI 2.0), Timeline, Input System, URP, Shader Graph (with URP), DOTween 1.3.045 (free, from dotween.demigiant.com, in Assets/Plugins/DOTween)
 
-## Design idea
-Flip Strike is styled like a **stadium scoreboard over a swimming pool**. The table screen is a lit pool: moving caustics, pool tiles under the surface and soft ripples keep it alive, while the centre stays free for the bottle. The **bullseye** is the only warm, high-contrast object (orange/white rings with a navy outline and a pulsing "aim here" ring), so a first-time player knows where to aim at once. The HUD sits on the edges in **slanted broadcast plates**: LEVEL top-left, the timer ring top-centre, SCORE top-right, and the **flip slots** - the most important info - big at the bottom edge nearest the player. A correct flip is treated like a goal: impact squash, splash, shockwave, "+100", a STRIKE! banner and the slot popping lime. A miss is short and friendly. The Level Complete card works for both endings and turns the result into a clear story: what you scored, where you are on the 5-level path, and what comes next.
+## Short notes (paste at the end of the PDF — edit into your own words)
 
-## Style choices
-- **Palette:** pool blues (#0A3D91 / #1478D4 / caustic #5FD3FF), target orange #FF4A1C + white, HUD navy #0B1020, success lime #C6FF3D, score gold #FFC93C, warning red #FF2D55. Warm colours are reserved for the target and rewards, so the eye always finds them.
-- **Shapes:** italic parallelogram plates, speed stripes and chips - motion and sport, never cartoonish.
-- **Type:** condensed, all-caps, high contrast; numbers 100 px+ so they read from ~1 m above and from a distance (checked at 25-50% scale).
-- **Motion:** nothing linear - OutBack/OutElastic overshoot on pops, anticipation dips before fills, OutCubic decelerating rises, InOutSine idle loops; feedback is fast (~1 s) so it never slows the game or blocks the play area.
+**Design idea.** Flip Strike looks like a stadium broadcast over a swimming pool, in a top-down 2.5D style because the real screen lies flat and is seen from above. The water feels alive (caustics, sparkles, ripples, a gold-lipped pool rim) but stays calm in the middle, where the bottle lands. The bullseye is the only warm, high-contrast object (a floating orange/white disc with a pulsing "aim here" ring), so anyone knows where to aim at once. The HUD sits on the edges in slanted broadcast plates: level top-left, timer top-centre, score top-right, and the flip slots, the most important information, big at the bottom edge nearest the players. A hit is a goal celebration (splash, shockwave, "+100", STRIKE!, the slot popping lime, the score rolling up); a miss is a short splash and "MISS". The Level Complete card works for both endings and shows the result, a counting score summary, the 1–5 level path, the Level 2 preview and a GET READY 3-2-1.
+
+**Style choices.** Pool blues with orange reserved for the target, lime for success, gold for score and red for the last 10 seconds. Italic plates and speed stripes give a sporty, never childish feel. Condensed all-caps type (Bebas Neue, Barlow Condensed — Google Fonts) with numbers of 100 px or more, readable from about 1 m. Motion is never linear: overshoot, anticipation, staggered entrances and quick (about 1 s) reactions.
+
+**Tools.** Unity 6000.4.8f1 (URP 2D), DOTween (free), TextMeshPro, Particle System and a URP water shader. All art and placeholder sounds are made in Unity from code. A drawn bottle flip shows each mouse "landing" in this simulation only (B toggles it). Bonus: a streak effect and sound hooks.
+
+**AI usage.** Claude (Claude Code) wrote the C# scripts, the shader, the scene-building tool, the animation sequences and a first draft of these notes. I set the design direction, chose the fonts and the 2.5D style, tested every step and decided on the changes. A detailed log is in NOTES.md in the repo.
 
 ## Fonts
-- **Bebas Neue** (Google Fonts, SIL OFL) - big numbers, titles, logo
-- **Barlow Condensed** Bold / SemiBold (Google Fonts, SIL OFL) - labels
+- **Bebas Neue** (Google Fonts, SIL OFL): big numbers, titles, logo
+- **Barlow Condensed** Bold / SemiBold (Google Fonts, SIL OFL): labels
 
-## AI usage
-Log of where AI (Claude, via Claude Code) helped. Update after every step.
+## Controls
+- **Space**: start Level 1 / play again
+- **Left-click on the target**: correct flip · **left-click on the water**: miss
+- **B**: simulated bottle on/off · **M**: mute
+
+## AI usage — detailed log
+Step-by-step record of where AI (Claude, via Claude Code) helped.
 
 | Step | What AI did | What I (the developer) did |
 |---|---|---|
@@ -35,3 +41,4 @@ Log of where AI (Claude, via Claude Code) helped. Update after every step.
 | Step 8 (bonus) | Back-to-back streak in `FXController` (gold 2X STREAK! banner, third shockwave, extra sparks, bigger ripple/shake); `SfxHooks` sound hooks for every moment (GO whistle, hit ding, streak chord, splash, miss bloop, warning ticks, count-up ticks, countdown beeps, fanfare / time-up buzzer; M mutes) with placeholder clips synthesised in code by `SfxSynth` (no imported audio). Note: the landing ripples are in the hand-written water shader, not Shader Graph | — |
 | Step 9 | `WebGLBuild` editor script (1920x1080 canvas, compression Disabled, Run In Background, default template with fullscreen button), batch WebGL build, local browser test (start, miss, hit, warning timer, time-up ending, replay), `SUBMISSION_GUIDE.md` for hosting/recording/submission | — |
 | 2.5D upgrade | Top-down 2.5D look (user picked it from a reference image used only as mood inspiration): pool rim with gold lip and corner caps, wall shadows + caustic sparkle in the water shader, raised gold-sided floating target with waterline ring and offset shadow, crown splash, glossy glowing HUD plates, and a mouse-simulation-only bottle flip (`BottleFlip`: spins in, lands upright on hits / tips over and skids on misses, fades out; B toggles; the real arcade uses a physical bottle). All art generated in code | Chose the direction and the reference look |
+| Step 10 | Final `NOTES.md`: half-page notes (design idea, style choices, tools, mouse simulation, AI usage) plus this log | Will rewrite the notes in my own words before submitting |
