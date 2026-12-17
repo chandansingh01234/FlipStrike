@@ -182,8 +182,11 @@ namespace FlipStrike.EditorTools
             var pulseB = NewSprite("PulseRing_B", pulse.transform, ringSprite, Color.white, -4);
             SetArray(pulse, "rings", pulseA, pulseB);
 
+            // Body takes hit squash; Visual inside it does the idle bob/wobble.
+            var body = new GameObject("Body").transform;
+            body.SetParent(target.transform, false);
             var visual = new GameObject("Visual").transform;
-            visual.SetParent(target.transform, false);
+            visual.SetParent(body, false);
             Ring(visual, "Outline", circle, navy, 1.00f, 0);
             Ring(visual, "Ring_1", circle, orange, 0.93f, 1);
             Ring(visual, "Ring_2", circle, Color.white, 0.74f, 2);
@@ -194,6 +197,7 @@ namespace FlipStrike.EditorTools
             shine.transform.localPosition = new Vector3(-0.16f, 0.18f, 0);
             shine.transform.localScale = new Vector3(0.55f, 0.4f, 1);
             Set(mover, "visual", visual);
+            var flash = NewSprite("HitFlash", body, circle, new Color(1, 1, 1, 0), 7);
 
             // Water ripples (ambient + target wake; hits/misses use it in Step 5)
             var ripples = new GameObject("WaterRipples").AddComponent<WaterRipples>();
@@ -224,6 +228,7 @@ namespace FlipStrike.EditorTools
             scaler.matchWidthOrHeight = 0.5f;
 
             BuildHud(canvasGo.transform, gm);
+            BuildFx(fxGroup.transform, canvasGo.transform.Find("HUD"), gm, ripples, mover, body, flash, cam.transform);
 
             var lcGo = NewRect("LevelComplete", canvasGo.transform);
             Stretch(lcGo);
@@ -231,12 +236,12 @@ namespace FlipStrike.EditorTools
             Stretch(panel);
             var img = panel.gameObject.AddComponent<Image>();
             img.color = new Color(0.043f, 0.063f, 0.125f, 0.85f);
-            var body = NewText("Body", panel, "", 52, new Vector2(0.5f, 0.5f), Vector2.zero, TextAlignmentOptions.Center);
-            body.rectTransform.sizeDelta = new Vector2(1600, 1000);
+            var lcBody = NewText("Body", panel, "", 52, new Vector2(0.5f, 0.5f), Vector2.zero, TextAlignmentOptions.Center);
+            lcBody.rectTransform.sizeDelta = new Vector2(1600, 1000);
             var lcView = lcGo.gameObject.AddComponent<LevelCompleteView>();
             Set(lcView, "game", gm);
             Set(lcView, "root", panel.gameObject);
-            Set(lcView, "bodyText", body);
+            Set(lcView, "bodyText", lcBody);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
